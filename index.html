@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TikTok-Download-Pk • TikTok Video Downloader</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><text x='50' y='58' font-size='48' text-anchor='middle' fill='%23fff' font-family='Segoe UI, Roboto, sans-serif'>T</text></svg>">
+<style>
+  /* RESET & BASE */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family: "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;
+    background: linear-gradient(135deg,#0f0f0f 0%, #0a0a0a 40%, #04101a 100%);
+    display:flex;align-items:center;justify-content:center;padding:20px;color:#fff;
+  }
+
+  /* CARD */
+  .card{
+    width:100%;max-width:720px;border-radius:18px;padding:28px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    box-shadow: 0 20px 50px rgba(2,6,23,0.7);
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+
+  /* HEADER / LOGO */
+  .header{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+  .logo{
+    width:86px;height:86px;border-radius:18px;position:relative;flex:0 0 86px;
+    background:linear-gradient(135deg,#121212,#000);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 18px rgba(255,0,80,0.06) inset;
+    overflow:hidden;
+  }
+  /* TikTok style layered T */
+  .logo .t{
+    position:absolute;font-weight:900;font-size:46px;color:#fff;
+    transform:translateY(-4px);
+    filter:drop-shadow(0 6px 20px rgba(0,0,0,0.6));
+  }
+  .logo .t::before{content:"T";position:absolute;color:#00f2ea;left:-4px;top:-2px;opacity:.9;}
+  .logo .t::after{content:"T";position:absolute;color:#ff0050;left:3px;top:2px;opacity:.9;mix-blend-mode:screen}
+  .brand{line-height:1}
+  .brand h1{font-size:20px;color:#fff;font-weight:800;letter-spacing:0.2px}
+  .brand p{font-size:13px;color:rgba(255,255,255,0.6);margin-top:4px}
+
+  /* INPUT & ACTIONS */
+  .controls{display:flex;gap:10px;align-items:center;margin:18px 0;flex-wrap:wrap}
+  .url-input{
+    flex:1;min-width:180px;padding:14px 16px;border-radius:12px;background:#060606;border:1px solid rgba(255,255,255,0.04);
+    color:#fff;font-size:15px;outline:none;transition:box-shadow .18s,border-color .18s;
+  }
+  .url-input:focus{box-shadow:0 6px 22px rgba(0,242,234,0.06);border-color:rgba(0,242,234,0.14)}
+  .main-btn{
+    padding:13px 18px;border-radius:12px;border:2px solid transparent;background:linear-gradient(90deg,#ff0050,#00f2ea);
+    color:#000;font-weight:800;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:10px;
+    transition:transform .14s ease, box-shadow .14s;
+    box-shadow: 0 6px 18px rgba(0,242,234,0.06);
+  }
+  .main-btn:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,242,234,0.1)}
+  .main-btn:active{transform:translateY(-1px) scale(.995)}
+  .outline-btn{
+    background:transparent;border:2px solid rgba(255,255,255,0.06);color:#fff;padding:12px 14px;border-radius:12px;cursor:pointer;font-weight:700;
+    transition:all .12s;backdrop-filter: blur(4px);
+  }
+  .outline-btn:hover{transform:translateY(-3px);border-color:rgba(255,255,255,0.12)}
+
+  /* utilities */
+  .row{display:flex;gap:12px;align-items:center}
+  .status{margin:12px 0;min-height:38px}
+  .info{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.02);color:rgba(255,255,255,0.85);font-size:14px}
+  .error{background:linear-gradient(90deg,#2a0000,#330000);color:#ffb3b3;padding:10px;border-radius:10px}
+
+  /* RESULT AREA */
+  .result{margin-top:14px;display:block}
+  .preview{display:flex;gap:12px;align-items:flex-start}
+  .thumb{width:160px;min-width:120px;border-radius:12px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,0.5)}
+  .thumb img{width:100%;height:100%;display:block;object-fit:cover}
+  .meta{flex:1}
+  .meta h2{font-size:17px;margin-bottom:6px}
+  .meta .author{color:rgba(255,255,255,0.65);font-size:13px;margin-bottom:8px}
+
+  /* DOWNLOAD BUTTONS GRID */
+  .dl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+  @media (max-width:520px){.dl-grid{grid-template-columns:1fr}.thumb{width:120px}}
+
+  .dl-btn{
+    padding:12px;border-radius:12px;font-weight:800;text-decoration:none;display:inline-flex;gap:10px;align-items:center;justify-content:center;
+    border:2px solid rgba(255,255,255,0.06);background:linear-gradient(90deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));
+    color:#fff;font-size:14px;transition:transform .12s,box-shadow .12s,background .12s;
+    position:relative;overflow:hidden;
+  }
+  .dl-btn:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,0.6)}
+  .dl-primary{background:linear-gradient(90deg,#ff0050,#00f2ea);color:#000;border-color:transparent}
+  .dl-outline{background:transparent;border:2px dashed rgba(255,255,255,0.06)}
+  .dl-audio{background:linear-gradient(90deg,#ff9a00,#ff0050);color:#fff}
+  .dl-secondary{background:linear-gradient(90deg,#141414,#0a0a0a);color:#fff;border-color:rgba(255,255,255,0.03)}
+
+  /* small CTA row */
+  .small-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .small-item{padding:9px 12px;border-radius:10px;background:rgba(255,255,255,0.02);font-size:13px}
+
+  /* footer */
+  .footer{margin-top:18px;color:rgba(255,255,255,0.45);font-size:13px;text-align:center}
+  .muted{color:rgba(255,255,255,0.45);font-size:13px}
+
+  /* button click ripple */
+  .dl-btn:after{
+    content:"";position:absolute;left:50%;top:50%;width:0;height:0;background:rgba(255,255,255,0.06);opacity:0;border-radius:50%;transform:translate(-50%,-50%);
+    transition:width .35s ease,height .35s ease,opacity .35s;
+  }
+  .dl-btn:active:after{width:250px;height:250px;opacity:1;transition:0s}
+
+  /* animated subtle background glow */
+  .glow{
+    position:absolute;inset:-40%;filter:blur(80px);opacity:0.08;pointer-events:none;
+    background:radial-gradient(circle at 10% 20%, #ff0050 0%, transparent 15%),radial-gradient(circle at 80% 80%, #00f2ea 0%, transparent 20%);
+  }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="card" role="main" aria-labelledby="title">
+  <div class="header">
+    <div class="logo" aria-hidden="true">
+      <div class="t">T</div>
+    </div>
+    <div class="brand">
+      <h1 id="title">TikTok-Download-Pk</h1>
+      <p>Download TikTok videos — No Watermark (where available) • Multiple qualities & audio</p>
+    </div>
+  </div>
+
+  <div class="controls" role="region" aria-label="Download controls">
+    <input id="videoUrl" class="url-input" placeholder="Paste TikTok URL here (https://www.tiktok.com/…)" autocomplete="off" />
+    <button id="downloadBtn" class="main-btn" title="Fetch download links">🔎 Fetch</button>
+    <button id="pasteBtn" class="outline-btn" title="Paste URL from clipboard">📋 Paste</button>
+  </div>
+
+  <div class="status" id="status" aria-live="polite"></div>
+
+  <div id="result" class="result" hidden>
+    <div class="preview">
+      <div class="thumb" id="thumbWrap"><img id="thumb" alt="thumbnail"/></div>
+      <div class="meta">
+        <h2 id="videoTitle">—</h2>
+        <div class="author" id="videoAuthor">by —</div>
+
+        <div class="dl-grid" id="buttonsGrid">
+          <!-- dynamic buttons go here (6-7) -->
+        </div>
+
+        <div class="small-row" style="margin-top:10px">
+          <div class="small-item" id="duration">Duration: —</div>
+          <div class="small-item" id="music">Music: —</div>
+          <div class="small-item" id="source">Source: —</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px" class="muted">If a download doesn't start: open the link in new tab then save (right click → Save As). Some APIs may limit direct downloads due to CORS.</div>
+  </div>
+
+  <div style="margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button id="clearBtn" class="outline-btn">Clear</button>
+    <button id="jsonBtn" class="outline-btn" title="View raw API JSON">View JSON</button>
+    <div style="flex:1"></div>
+    <div class="muted">© <span id="year"></span> TikTok-Download-Pk</div>
+  </div>
+
+</div>
+
+<script>
+  // set year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // elements
+  const videoUrlInput = document.getElementById('videoUrl');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const pasteBtn = document.getElementById('pasteBtn');
+  const statusEl = document.getElementById('status');
+  const resultEl = document.getElementById('result');
+  const thumbImg = document.getElementById('thumb');
+  const thumbWrap = document.getElementById('thumbWrap');
+  const titleEl = document.getElementById('videoTitle');
+  const authorEl = document.getElementById('videoAuthor');
+  const buttonsGrid = document.getElementById('buttonsGrid');
+  const durationEl = document.getElementById('duration');
+  const musicEl = document.getElementById('music');
+  const sourceEl = document.getElementById('source');
+  const clearBtn = document.getElementById('clearBtn');
+  const jsonBtn = document.getElementById('jsonBtn');
+
+  let lastApiResponse = null;
+
+  // Helpful small util
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function showStatus(msg, type='info'){
+    if(type==='error'){
+      statusEl.innerHTML = '<div class="error">❌ '+escapeHtml(msg)+'</div>';
+    } else {
+      statusEl.innerHTML = '<div class="info">🔎 '+escapeHtml(msg)+'</div>';
+    }
+  }
+  function clearStatus(){ statusEl.innerHTML=''; }
+  function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  // Multiple public APIs to try (order matters)
+  const APIS = [
+    {name:'TikWM', build: (u)=>`https://www.tikwm.com/api/?url=${encodeURIComponent(u)}`},
+    {name:'TikMate', build: (u)=>`https://api.tikmate.app/api/lookup?url=${encodeURIComponent(u)}`},
+    {name:'TikMateAlt', build: (u)=>`https://tikdown.org/api/lookup?url=${encodeURIComponent(u)}`},
+    {name:'TikDownloadOnline', build: (u)=>`https://api.tiktokdownload.online/api/tiktok?url=${encodeURIComponent(u)}`},
+    {name:'SnaptikProxy', build: (u)=>`https://snaptik.app/get?url=${encodeURIComponent(u)}`},
+    // These endpoints exist in public; some may block CORS or change — fallback logic will try multiple
+  ];
+
+  // Try each API in sequence until we get usable data
+  async function tryAllApis(url){
+    let lastErr = null;
+    for(let i=0;i<APIS.length;i++){
+      const api = APIS[i];
+      try{
+        showStatus(`Trying ${api.name} (${i+1}/${APIS.length}) ...`);
+        const res = await fetch(api.build(url), {method:'GET', mode:'cors'});
+        if(!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        // Basic check for known shapes
+        if(json && (json.data || json.video || json.video_url || json.play || json.url)) {
+          return {api:api.name, raw:json};
+        }
+        // if response includes html/text that might contain json inside, try parse text
+        const txt = await res.text();
+        try {
+          const maybe = JSON.parse(txt);
+          if(maybe && (maybe.data||maybe.video_url||maybe.play)) return {api:api.name, raw:maybe};
+        } catch(e){}
+        // otherwise continue
+        lastErr = new Error('No usable data from '+api.name);
+      }catch(err){
+        lastErr = err;
+        console.warn('API failed', api.name, err);
+        // small delay between tries to avoid rate-limits
+        await wait(350);
+      }
+    }
+    throw lastErr || new Error('All APIs failed');
+  }
+
+  // Normalize various API response shapes to our common shape
+  function normalizeApiResponse(apiName, raw){
+    // Return object: {cover,title,author,duration,music,source,links: [{label, url, type, quality}]}
+    const out = {cover:'', title:'TikTok Video', author:'Unknown', duration:'-', music:'-', source:apiName, links:[]};
+
+    // TikWM style: raw.data
+    try {
+      if(raw.data){
+        const d = raw.data;
+        out.cover = d.cover || d.thumbnail || out.cover;
+        out.title = d.title || d.desc || out.title;
+        out.author = (d.author && d.author.nickname) ? d.author.nickname : (d.author || out.author);
+        if(d.play) out.links.push({label:'Download (No Watermark)', url:d.play, type:'video', quality:'SD'});
+        if(d.wmplay) out.links.push({label:'Download (With Watermark)', url:d.wmplay, type:'video', quality:'SD'});
+        if(d.music) out.links.push({label:'Audio (MP3)', url:d.music, type:'audio', quality:'mp3'});
+        if(d.cover) out.links.push({label:'Cover Image', url:d.cover, type:'image'});
+        if(d.play_high) out.links.push({label:'Download HD (No Watermark)', url:d.play_high, type:'video', quality:'HD'});
+        out.duration = d.duration || out.duration;
+        out.music = d.music || out.music;
+        return out;
+      }
+
+      // TikMate style: raw.download && raw.videoUrl or raw.play
+      if(raw.video_url || raw.video || raw.url || raw.play){
+        out.cover = raw.thumbnail || raw.cover || out.cover;
+        out.title = raw.description || raw.title || out.title;
+        out.author = raw.author || out.author;
+        // many endpoints return arrays of urls or objects
+        const candidates = [];
+        if(raw.video_url) candidates.push({label:'No Watermark', url:raw.video_url});
+        if(raw.play) candidates.push({label:'No Watermark', url:raw.play});
+        if(raw.url) candidates.push({label:'No Watermark', url:raw.url});
+        if(raw.data && raw.data.play) candidates.push({label:'No Watermark', url:raw.data.play});
+        // some return progressive quality list
+        if(raw.download && Array.isArray(raw.download)){
+          raw.download.forEach((it, idx)=>{
+            if(typeof it === 'string') out.links.push({label:`Download ${idx+1}`, url:it, type:'video'});
+            else if(it && it.url) out.links.push({label:it.quality?`Download (${it.quality})`:`Download ${idx+1}`, url:it.url, type:'video', quality:it.quality||''});
+          });
+        }
+        candidates.forEach(c=> out.links.push({label:c.label || 'Download', url:c.url, type:'video'}));
+        if(raw.music_url) out.links.push({label:'Audio (MP3)', url:raw.music_url, type:'audio'});
+        if(raw.music) out.links.push({label:'Audio (MP3)', url:raw.music, type:'audio'});
+        out.duration = raw.duration || out.duration;
+        out.music = raw.music || out.music;
+        out.cover = out.cover || raw.thumbnail || raw.cover;
+        return out;
+      }
+
+      // If raw has 'data' as array or nested
+      if(raw.result && raw.result.video){
+        const v = raw.result.video;
+        out.cover = v.cover || out.cover;
+        out.title = v.title || out.title;
+        out.author = v.author || out.author;
+        if(v.no_wm) out.links.push({label:'No Watermark', url:v.no_wm, type:'video'});
+        if(v.wm) out.links.push({label:'With Watermark', url:v.wm, type:'video'});
+        if(v.music) out.links.push({label:'Audio (MP3)', url:v.music, type:'audio'});
+        return out;
+      }
+
+      // Fallback: find any string url in raw that looks like mp4 / m3u8 / mp3
+      const flat = JSON.stringify(raw);
+      const urlRegex = /(https?:\/\/[^\s"']+\.(mp4|m3u8|mp3|aac|jpg|jpeg|png)(\?[^\s"']*)?)/gi;
+      const found = [];
+      let m;
+      while((m = urlRegex.exec(flat)) !== null){
+        found.push(m[1]);
+      }
+      if(found.length){
+        found.slice(0,7).forEach((u, i)=>{
+          const label = u.match(/\.mp3/i) ? 'Audio (MP3)' : (u.match(/mp4|m3u8/i) ? `Video ${i+1}` : `File ${i+1}`);
+          out.links.push({label, url:u, type: u.match(/mp3|aac/i)?'audio':'video'});
+        });
+        out.title = raw.title || out.title;
+        return out;
+      }
+    }catch(e){
+      console.warn('normalize error', e);
+    }
+
+    // If nothing matched, return minimal
+    return out;
+  }
+
+  // Build UI buttons (aim for 6-7 options)
+  function buildButtons(normalized, rawInfo){
+    buttonsGrid.innerHTML = '';
+    const links = normalized.links || [];
+
+    // ensure variety: prefer distinct types
+    // 1: No watermark primary (first video link that doesn't have wm in url)
+    const noWm = links.find(l=> l.label.toLowerCase().includes('no') || (l.url && !l.url.toLowerCase().includes('wm')));
+    if(noWm) addButton(noWm.url, '💧 No Watermark (Best)', 'dl-primary');
+
+    // 2: HD if available
+    const hd = links.find(l=> (l.quality && l.quality.toLowerCase().includes('hd')) || (l.label && l.label.toLowerCase().includes('hd')));
+    if(hd) addButton(hd.url, '🔝 HD Download', 'dl-primary');
+
+    // 3: With watermark (fallback)
+    const wm = links.find(l=> l.label.toLowerCase().includes('watermark') || (l.url && l.url.toLowerCase().includes('wm')));
+    if(wm) addButton(wm.url, '📥 With Watermark', 'dl-secondary');
+
+    // 4: Generic video links (others)
+    let countGeneric=0;
+    for(const l of links){
+      if(countGeneric>=2) break;
+      if(l.type==='video' && l.url && l!==noWm && l!==hd && l!==wm){
+        addButton(l.url, `📺 ${l.label}`, 'dl-outline');
+        countGeneric++;
+      }
+    }
+
+    // 5: Audio MP3
+    const audio = links.find(l=> l.type==='audio' || (l.label && l.label.toLowerCase().includes('audio')));
+    if(audio) addButton(audio.url, '🎵 MP3 Audio', 'dl-audio');
+
+    // 6: Cover Image
+    if(normalized.cover) addButton(normalized.cover, '🖼️ Cover Image', 'dl-outline');
+
+    // 7: Raw JSON / Open Source Link
+    addButton('#', '🔧 Open Original API Response', 'dl-outline', ()=> showJsonModal(rawInfo));
+
+    // If we somehow have fewer than 4 actionable links, add "Open Post" and "Copy URL"
+    if(buttonsGrid.children.length < 4){
+      addButton(normalized.source && normalized.source.url ? normalized.source.url : '#', '🌐 Open Post', 'dl-secondary', ()=>{
+        window.open(videoUrlInput.value.trim(),'_blank','noopener');
+      });
+      addButton('#', '📋 Copy Source URL', 'dl-outline', ()=>{
+        navigator.clipboard?.writeText(videoUrlInput.value.trim()).then(()=>showStatus('Copied link to clipboard')).catch(()=>showStatus('Could not copy','error'));
+      });
+    }
+
+    // helper to add button
+    function addButton(href, label, cls='dl-outline', onclick){
+      const a = document.createElement('a');
+      a.className = 'dl-btn '+cls;
+      a.href = href;
+      a.setAttribute('role','button');
+      a.setAttribute('aria-label', label);
+      a.textContent = label;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      if(href === '#'){
+        a.href = 'javascript:void(0)';
+        a.addEventListener('click', (e)=>{ e.preventDefault(); if(typeof onclick === 'function') onclick(); });
+      } else {
+        // try to trigger download where possible
+        if(label.toLowerCase().includes('audio')) a.setAttribute('download','audio.mp3');
+        else if(label.toLowerCase().includes('cover')) a.setAttribute('download','cover.jpg');
+        else a.setAttribute('download','video.mp4');
+        // if onclick provided override
+        if(typeof onclick === 'function'){
+          a.addEventListener('click', (ev)=>{ ev.preventDefault(); onclick(); });
+        }
+      }
+      buttonsGrid.appendChild(a);
+    }
+  }
+
+  // JSON modal simple view (open new tab)
+  function showJsonModal(info){
+    if(!info) return showStatus('No API JSON available', 'error');
+    const w = window.open();
+    w.document.title = 'API Response';
+    const pre = w.document.createElement('pre');
+    pre.textContent = JSON.stringify(info, null, 2);
+    pre.style.whiteSpace = 'pre-wrap';
+    pre.style.fontFamily = 'monospace';
+    pre.style.padding = '14px';
+    w.document.body.appendChild(pre);
+  }
+
+  // Handle download click flow
+  async function handleFetch(){
+    const url = (videoUrlInput.value||'').trim();
+    if(!url){ showStatus('Please paste a TikTok URL', 'error'); return; }
+    if(!/tiktok\.com|vm\.tiktok\.com/i.te
